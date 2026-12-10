@@ -8,11 +8,6 @@ nanodrc wczytuje layout chipu, spłaszcza hierarchię komórek i sprawdza geomet
 
 DRC sprawdza, czy layout da się wyprodukować w danej technologii, zanim pójdzie do fabryki. Błąd znaleziony dopiero na krzemie kosztuje nowy zestaw masek. Chciałem zrozumieć, jak takie narzędzie działa od środka: od parsowania binarnego, przez algorytmy geometryczne, po zrównoleglenie na OpenMP
 
-## Plany rozwoju
-
-- reguła gęstości metalu (`density`),
-- reguły między dwiema warstwami (separation),
-- tryb hierarhiczny, który nie sprawdza powtarzanych komórek wielokrotnie
 
 ## Szybki start
 
