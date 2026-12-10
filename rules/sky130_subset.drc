@@ -1,0 +1,30 @@
+# A subset of the SkyWater SKY130 periphery rules (width / space / area /
+# enclosure only - no width-dependent spacing, no "one of two sides" rules)
+# Values: https://skywater-pdk.readthedocs.io/en/main/rules/periphery.html
+
+layer nwell 64/20
+layer diff  65/20
+layer poly  66/20
+layer licon 66/44
+layer li1   67/20
+layer mcon  67/44
+layer met1  68/20
+
+rule nwell.1   width     nwell 0.84             //min width of nwell
+rule nwell.2a  space     nwell 1.27 euclidean   //min spacing between nwells
+rule difftap.1 width     diff  0.15             //min width of diffusion
+rule difftap.3 space     diff  0.27 euclidean   //min spacing of diff to diff
+rule poly.1a   width     poly  0.15             // min width of poly
+rule poly.2    space     poly  0.21 euclidean   //min spacing of poly to poly
+rule licon.1   width     licon 0.17             //min width of licon
+rule licon.2   space     licon 0.17 euclidean   //min spacing of licon to licon
+rule li.1      width     li1   0.17             //min width of li1
+rule li.3      space     li1   0.17 euclidean   //min spacing of li1 to li1
+rule li.6      area      li1   0.0561           //min area of li1
+rule ct.1      width     mcon  0.17             //min width of mcon
+rule ct.2      space     mcon  0.19 euclidean   //min spacing of mcon to mcon
+rule ct.4      enclosure mcon  li1 0            //mcon must be inside li1
+rule m1.1      width     met1  0.14             //min width of met1
+rule m1.2      space     met1  0.14 euclidean   //min spacing of met1 to met1
+rule m1.4      enclosure mcon  met1 0.03        //met1 enclosure of mcon
+rule m1.6      area      met1  0.083            //min area of met1

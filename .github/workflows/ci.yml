@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gcc-release,   cc: gcc,   cxx: g++,     type: Release, sanitize: OFF }
+          - { name: clang-release, cc: clang, cxx: clang++, type: Release, sanitize: OFF }
+          - { name: gcc-asan-ubsan, cc: gcc,  cxx: g++,     type: Debug,   sanitize: ON }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenMP for clang
+        run: sudo apt-get update && sudo apt-get install -y libomp-dev
+      - name: Configure
+        run: >
+          CC=${{ matrix.cc }} CXX=${{ matrix.cxx }}
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.type }} -DNANODRC_SANITIZE=${{ matrix.sanitize }}
+      - name: Build
+        run: cmake --build build -j
+      - name: Unit and property tests
+        run: ctest --test-dir build --output-on-failure
+      - name: End-to-end against generator ground truth
+        run: |
+          ./build/nanodrc-gen synth.gds --blocks 20 20 --defects 3 --truth truth.json
+          ./build/nanodrc synth.gds rules/synthetic.drc -q --json report.json --lyrdb report.lyrdb || test $? -eq 1
+          python3 tools/check_truth.py report.json truth.json
+
+  klayout-crosscheck:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DNANODRC_BUILD_TESTS=OFF
+          cmake --build build -j
+      - name: Install KLayout (Python module)
+        run: pip install klayout
+      - name: Cross-check against KLayout
+        run: python tools/klayout_crosscheck.py build/nanodrc --seeds 4 --shapes 2000
+      - name: Compare violation locations on the synthetic layout
+        run: |
+          ./build/nanodrc-gen synth.gds --blocks 10 10 --defects 2
+          python tools/klayout_compare.py build/nanodrc synth.gds rules/synthetic.drc
